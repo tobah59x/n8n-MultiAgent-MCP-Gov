@@ -1,0 +1,37 @@
+**Meeting Minutes**
+Company: Land Development Co.
+Project: New Mixed-Use Development (Project Aurora)
+Date: [Insert Date] / Time: [Insert Time] / Location: [Insert Location / Virtual]
+
+**Attendees**
+- Sales Representative: sales.rep@landdev-example.com
+- Engineering Representative: engineering.lead@landdev-example.com
+- Legal Representative: legal.counsel@landdev-example.com
+- External Urban Planning Consultant: j.marsh@urbanplanning-consultants.com
+
+**Agenda**
+- Overview of the proposed development project
+- Initial feasibility, regulatory, and market considerations
+- External advisory input
+- Identification of next steps and responsibilities
+
+**Discussion & Action Items**
+
+1. Project Overview and Objectives - Owner: Sales
+2. Target Market and Demand Assessment - Owner: Sales
+3. Stakeholder Engagement Strategy - Owner: Sales
+4. Preliminary Site Analysis - Owner: Engineering
+5. Infrastructure Requirements - Owner: Engineering
+6. Environmental and Sustainability Considerations - Owner: Engineering
+7. High-Level Project Timeline - Owner: Engineering
+8. Zoning and Land Use Compliance - Owner: Legal
+9. Permitting and Regulatory Pathway - Owner: Legal
+10. Risk Identification and Mitigation - Owner: Legal
+11. Contracting and Procurement Considerations - Owner: Legal
+12. External Advisory Input - Owner: External Consultant
+
+**Next Steps**
+- Consolidate findings from each function into a preliminary feasibility brief
+- Schedule a follow-up meeting to review risks, costs, and go/no-go criteria
+
+Next Meeting: [Insert Date]
