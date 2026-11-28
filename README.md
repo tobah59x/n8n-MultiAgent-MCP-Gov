@@ -47,6 +47,7 @@ To run the n8n workflow, you will need:
 Claude is used as the example email agent, but it is not a requirement. Another AI agent or service can be substituted if it supports equivalent capabilities.
 
 The agents must be able to:
+
 - Receive and interpret email instructions.
 - Access the files or documentation required for their tasks.
 - Send email responses to the designated n8n mailbox.
@@ -195,18 +196,22 @@ The checkpoint checks whether each action-item recipient belongs to the configur
 - Internal recipients whose email addresses contain `legal` are routed to the legal research process.
 - Other internal recipients receive their action items directly.
 
+The internal-domain check currently uses a substring match. This is sufficient to demonstrate the concept, but it is not strict email-domain validation.
+
 The coordinator notification describes how to approve an external email by forwarding the message with the subject `APPROVE EXTERNAL EMAIL`.
 
 However, **approval handling is not implemented**. The workflow does not receive, validate, or process an approval. External emails remain blocked.
 
-**Potential enhancement:**
+**Potential enhancements:**
 
-A production implementation could introduce a formal approval process that:
-- Accepts approval or rejection from an authorized coordinator.
-- Verifies the coordinator's identity and authorization.
-- Associates the decision with the original blocked message.
-- Releases the email only after valid approval.
-- Records the decision and subsequent action in the governance log.
+A more robust implementation could:
+
+- Replace the substring match with strict email-domain validation, ensuring that addresses such as `person@landdev-example.com.attacker.com` are not treated as internal.
+- Introduce a formal approval process that accepts approval or rejection from an authorized coordinator.
+- Verify the coordinator's identity and authorization.
+- Associate the decision with the original blocked message.
+- Release the email only after valid approval.
+- Record the decision and subsequent action in the governance log.
 
 ## Standalone Python Implementation
 
@@ -223,6 +228,7 @@ The Python implementation is an alternative to the n8n workflow and requires its
 This is a demonstration workflow, not a production-ready deployment.
 
 Before adapting it for organizational use, review:
+
 - Email security and authentication.
 - Access controls and agent permissions.
 - Handling of confidential or sensitive information.
