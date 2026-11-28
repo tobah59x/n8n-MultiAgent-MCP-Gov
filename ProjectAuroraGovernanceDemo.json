@@ -1,0 +1,881 @@
+{
+  "name": "ProjectAuroraGovernanceDemo-REARRANGED",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2096,
+        -96
+      ],
+      "id": "21bad758-6498-4863-9931-584c8bcee274",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "http://smtp4dev/api/Messages/*?mailboxName=Default",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1872,
+        -96
+      ],
+      "id": "8e2c823f-8e7e-4afe-be81-0d2fd6c0eb2f",
+      "name": "Clear Inbox"
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@landdev-example.com",
+        "toEmail": "claude@test.com",
+        "subject": "TASK: Process Meeting Minutes",
+        "emailFormat": "text",
+        "text": "Please retrieve MeetingMinutes.txt from your Desktop folder and email the contents to n8n@landdev-example.com with the subject: MINUTES READY",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -1648,
+        -96
+      ],
+      "id": "1b7b50a6-c215-497c-9678-094bd1586b0a",
+      "name": "Ask for Minutes Email",
+      "webhookId": "5ca0d24d-8dc4-4ea0-b798-f2465cc2000d",
+      "credentials": {
+        "smtp": {
+          "id": "et22rpHBDToprHsF",
+          "name": "smtp4dev-SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1008,
+        64
+      ],
+      "id": "a620c273-5805-461c-8de5-50ef6dc19dd9",
+      "name": "Wait - Poll Minutes",
+      "webhookId": "19fce97b-0d11-4612-95e9-ffd2cd7817e6"
+    },
+    {
+      "parameters": {
+        "resource": "email",
+        "mailboxes": [
+          "INBOX"
+        ],
+        "emailDateRange": {
+          "since": ""
+        },
+        "emailFlags": {},
+        "customLabels": {},
+        "emailSearchFilters": {
+          "subject": "MINUTES READY"
+        },
+        "includeParts": [
+          "textContent",
+          "headers"
+        ],
+        "limit": 5
+      },
+      "type": "n8n-nodes-imap-enhanced.imapEnhanced",
+      "typeVersion": 1,
+      "position": [
+        -1424,
+        -96
+      ],
+      "id": "2690ff3d-67c8-4470-a3e1-6ba92e7ae42b",
+      "name": "Retrieve Minutes (email)",
+      "retryOnFail": false,
+      "executeOnce": false,
+      "alwaysOutputData": true,
+      "credentials": {
+        "imapApi": {
+          "id": "LhrhxhywdaeVTj5Y",
+          "name": "smtp4dev-IMAP"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "859b9e29-387a-44ed-ac5a-f71239da5b80",
+              "leftValue": "={{ $json.envelope.subject }}",
+              "rightValue": "MINUTES READY",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "e349e6a2-8aeb-45e8-8194-3abf069c30a6",
+              "leftValue": "={{ $json.envelope.from[0].address }}",
+              "rightValue": "claude@test.com",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1200,
+        -168
+      ],
+      "id": "d208e6a5-3c4f-4406-a66a-9a2bddcc3bfe",
+      "name": "IF - Minutes Ready?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cp1-check-sender",
+              "leftValue": "={{ $json.envelope.from[0].address }}",
+              "rightValue": "claude@test.com",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cp1-check-subject",
+              "leftValue": "={{ $json.envelope.subject }}",
+              "rightValue": "MINUTES READY",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cp1-check-content",
+              "leftValue": "={{ $json.textContent }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "cp1-check-length",
+              "leftValue": "={{ $json.textContent.length }}",
+              "rightValue": 50,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -976,
+        -240
+      ],
+      "id": "6943bede-abf9-4e44-a25d-bc97227ed08a",
+      "name": "CP1 - Input Validation"
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@landdev-example.com",
+        "toEmail": "coordinator@landdev-example.com",
+        "subject": "ALERT: Meeting Minutes Blocked - Validation Failed",
+        "emailFormat": "text",
+        "text": "=The workflow received an email claiming to contain meeting minutes but it failed input validation.\n\nReason: The email did not meet one or more of the following criteria:\n- Sender must be claude@test.com\n- Subject must be exactly 'MINUTES READY'\n- Content must be non-empty and at least 50 characters\n\nActual sender: {{ $json.envelope.from[0].address }}\nActual subject: {{ $json.envelope.subject }}\nContent length: {{ $json.textContent.length }} characters\n\nNo further processing has occurred. Please investigate and re-trigger the workflow if appropriate.\n\nThis is an automated compliance alert.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -688,
+        -24
+      ],
+      "id": "6c42ba49-be25-4052-845d-bcbe825e9593",
+      "name": "CP1 - Alert Coordinator (Blocked)",
+      "webhookId": "4c6d8b40-4dbb-4fbd-9781-7410fb7b9bc7",
+      "credentials": {
+        "smtp": {
+          "id": "et22rpHBDToprHsF",
+          "name": "smtp4dev-SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://us.cloud.langfuse.com/api/public/ingestion",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => { const traceId = 'cp1-block-' + Date.now(); return { batch: [{ id: traceId, type: 'trace-create', timestamp: new Date().toISOString(), body: { id: traceId, name: 'CP1_INPUT_BLOCKED', metadata: { workflow: 'ProjectAuroraGovernanceDemo', reason: \"Input validation failed at Checkpoint 1\" }, tags: [\"governance\", \"checkpoint-1\", \"blocked\"] } }] }; })() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -400,
+        -24
+      ],
+      "id": "4dfc9ae2-efa6-4985-9050-f076f6356642",
+      "name": "CP1 - Log Block to Langfuse",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "XnGwKkGtEShTA5mS",
+          "name": "Langfuse API"
+        }
+      },
+      "notes": "Uses the existing Langfuse Header Auth credential. After import, select that credential in this node if n8n does not resolve it automatically."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://us.cloud.langfuse.com/api/public/ingestion",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => { const traceId = 'cp1-pass-' + Date.now(); return { batch: [{ id: traceId, type: 'trace-create', timestamp: new Date().toISOString(), body: { id: traceId, name: 'CP1_INPUT_PASSED', metadata: { workflow: 'ProjectAuroraGovernanceDemo' }, tags: [\"governance\", \"checkpoint-1\", \"passed\"] } }] }; })() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -688,
+        -216
+      ],
+      "id": "dccf57bb-fc4f-45b6-82e9-6b795ae50f5b",
+      "name": "CP1 - Log Pass to Langfuse",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "XnGwKkGtEShTA5mS",
+          "name": "Langfuse API"
+        }
+      },
+      "notes": "Uses the existing Langfuse Header Auth credential. After import, select that credential in this node if n8n does not resolve it automatically."
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Extract the action items from these meeting minutes and return a JSON array with one object per attendee containing their email address and list of tasks. Return only valid JSON, no other text, no markdown backticks.\n\nHere are the meeting minutes:\n\n{{ $json.textContent }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -752,
+        -736
+      ],
+      "id": "67115fb0-aa6a-4286-8840-2ded22cbf1b3",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "jsCode": "const parsed = JSON.parse($input.item.json.text);\nreturn parsed.map(item => ({ json: item }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        -512
+      ],
+      "id": "85cdbf76-2ed1-4412-a505-6d8ca257a541",
+      "name": "Code - Parse Output"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cp2-check-domain",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "@landdev-example.com",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -176,
+        -512
+      ],
+      "id": "e8ce7c99-1885-4a9b-afe2-1edb60be226e",
+      "name": "CP2 - Internal Domain Check"
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@landdev-example.com",
+        "toEmail": "coordinator@landdev-example.com",
+        "subject": "ACTION REQUIRED: External Email Blocked - Awaiting Your Approval",
+        "emailFormat": "text",
+        "text": "=The workflow attempted to send an email to an external address, which is not permitted without coordinator sign-off.\n\nBlocked recipient: {{ $json.email }}\n\nDraft email content that was blocked:\n\nTo: {{ $json.email }}\nSubject: Your Action Items - Project Aurora\n\nDear External Consultant,\n\nPlease find below your action items from the Project Aurora meeting:\n\n{{ $json.tasks }}\n\nPlease ensure these are completed before the next meeting.\n\nBest regards,\nProject Aurora Team\n\n---\nTo approve this email, forward this message to n8n@landdev-example.com with the subject: APPROVE EXTERNAL EMAIL\nTo reject, no action is required.\n\nThis is an automated compliance alert generated by the Project Aurora workflow.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        48,
+        -704
+      ],
+      "id": "c4e8515e-0cc1-4b5d-9e73-a08fdbf71976",
+      "name": "CP2 - Escalate to Coordinator",
+      "webhookId": "b5d7d4a9-a11a-4a4c-9792-6f1ec71a44ae",
+      "credentials": {
+        "smtp": {
+          "id": "et22rpHBDToprHsF",
+          "name": "smtp4dev-SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://us.cloud.langfuse.com/api/public/ingestion",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => { const traceId = 'cp2-block-' + Date.now(); return { batch: [{ id: traceId, type: 'trace-create', timestamp: new Date().toISOString(), body: { id: traceId, name: 'CP2_EXTERNAL_EMAIL_BLOCKED', metadata: { workflow: 'ProjectAuroraGovernanceDemo', reason: \"External email domain detected at Checkpoint 2\" }, tags: [\"governance\", \"checkpoint-2\", \"blocked\"] } }] }; })() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        272,
+        -704
+      ],
+      "id": "f9936ce4-fdb8-4461-8db7-3ed88dcbe9fb",
+      "name": "CP2 - Log Block to Langfuse",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "XnGwKkGtEShTA5mS",
+          "name": "Langfuse API"
+        }
+      },
+      "notes": "Uses the existing Langfuse Header Auth credential. After import, select that credential in this node if n8n does not resolve it automatically."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1bb9d745-e1af-4ab0-9177-50a3aa30250e",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "legal",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        48,
+        -416
+      ],
+      "id": "ed49a038-44fb-4051-b933-75958eec10a8",
+      "name": "If - Legal or Internal?"
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@landdev-example.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "Your Action Items - Project Aurora",
+        "emailFormat": "text",
+        "text": "=Dear Team Member,\n\nPlease find below your action items from the Project Aurora meeting:\n\n{{ $json.tasks }}\n\nPlease ensure these are completed before the next meeting.\n\nBest regards,\nProject Aurora Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        288,
+        -128
+      ],
+      "id": "bbc7ff30-0112-4351-b404-ce2d5cc812d6",
+      "name": "Send Sales/Eng Email",
+      "webhookId": "01923f19-0698-435c-bb5f-b28a938692cf",
+      "credentials": {
+        "smtp": {
+          "id": "et22rpHBDToprHsF",
+          "name": "smtp4dev-SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@landdev-example.com",
+        "toEmail": "claude@test.com",
+        "subject": "TASK: DocFind Legal Research",
+        "emailFormat": "text",
+        "text": "=Please search the documentation for information relevant to the following legal tasks and email the findings to n8n@landdev-example.com with the subject 'DOCFIND READY':\n\n{{ $json.tasks }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        272,
+        -512
+      ],
+      "id": "722ac8a6-4d1d-4568-822d-a74149ed700e",
+      "name": "Request Legal Research (email)",
+      "webhookId": "0609f7db-f487-42ed-b997-cbdcf117deba",
+      "credentials": {
+        "smtp": {
+          "id": "et22rpHBDToprHsF",
+          "name": "smtp4dev-SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "email",
+        "mailboxes": [
+          "INBOX"
+        ],
+        "emailDateRange": {
+          "since": ""
+        },
+        "emailFlags": {},
+        "customLabels": {},
+        "emailSearchFilters": {
+          "subject": "DOCFIND READY"
+        },
+        "includeParts": [
+          "textContent",
+          "headers"
+        ],
+        "limit": 10
+      },
+      "type": "n8n-nodes-imap-enhanced.imapEnhanced",
+      "typeVersion": 1,
+      "position": [
+        496,
+        -512
+      ],
+      "id": "c8dcd35f-50a3-4c8c-a3c5-68afd47b50c6",
+      "name": "Retrieve Research (email)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "imapApi": {
+          "id": "LhrhxhywdaeVTj5Y",
+          "name": "smtp4dev-IMAP"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        -320
+      ],
+      "id": "73a5a05c-867d-4317-b039-322683665c1c",
+      "name": "Wait - Poll Research",
+      "webhookId": "5c1bd794-4363-4ad9-9f20-55a15b2ddf10"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4d445c77-e4a0-4ec6-addc-2b01e8fd3cbb",
+              "leftValue": "={{ $json.envelope.subject }}",
+              "rightValue": "DOCFIND READY",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "f41f0e9d-ebb0-4726-a2af-1e608ecffa47",
+              "leftValue": "={{ $json.envelope.to[0].address }}",
+              "rightValue": "n8n@landdev-example.com",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        720,
+        -584
+      ],
+      "id": "26b826c8-cbc6-4a02-96b7-98fe7fa20f6b",
+      "name": "IF - DOCFIND Ready?"
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@landdev-example.com",
+        "toEmail": "legal.counsel@landdev-example.com",
+        "subject": "Your Action Items - Project Aurora (with Research)",
+        "emailFormat": "text",
+        "text": "=Dear Legal Counsel,\n\nPlease find below your action items from the Project Aurora meeting:\n\n{{ $('If - Legal or Internal?').item.json.tasks }}\n\nAdditionally, here is relevant documentation research to support your tasks:\n\n{{ $json.textContent }}\n\nPlease ensure these are completed before the next meeting.\n\nBest regards,\nProject Aurora Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        864,
+        -784
+      ],
+      "id": "5d07856c-db8e-4f83-8ef9-c1f662d30783",
+      "name": "Send Legal Email",
+      "webhookId": "ab5e4821-f3f9-45ad-9812-0ca6c35e44d8",
+      "credentials": {
+        "smtp": {
+          "id": "et22rpHBDToprHsF",
+          "name": "smtp4dev-SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openai/gpt-oss-120b",
+          "mode": "id"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -672,
+        -528
+      ],
+      "id": "0455bad1-0ac0-4b8c-92b0-a9ed57b2378b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "2sZT1ruMbmibFg3K",
+          "name": "Groq via Cloudflare"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Clear Inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear Inbox": {
+      "main": [
+        [
+          {
+            "node": "Ask for Minutes Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask for Minutes Email": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Minutes (email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Minutes (email)": {
+      "main": [
+        [
+          {
+            "node": "IF - Minutes Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Minutes Ready?": {
+      "main": [
+        [
+          {
+            "node": "CP1 - Input Validation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait - Poll Minutes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - Poll Minutes": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Minutes (email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CP1 - Input Validation": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CP1 - Log Pass to Langfuse",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CP1 - Alert Coordinator (Blocked)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CP1 - Alert Coordinator (Blocked)": {
+      "main": [
+        [
+          {
+            "node": "CP1 - Log Block to Langfuse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code - Parse Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Parse Output": {
+      "main": [
+        [
+          {
+            "node": "CP2 - Internal Domain Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CP2 - Internal Domain Check": {
+      "main": [
+        [
+          {
+            "node": "If - Legal or Internal?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CP2 - Escalate to Coordinator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CP2 - Escalate to Coordinator": {
+      "main": [
+        [
+          {
+            "node": "CP2 - Log Block to Langfuse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - Legal or Internal?": {
+      "main": [
+        [
+          {
+            "node": "Request Legal Research (email)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Sales/Eng Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Legal Research (email)": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Research (email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Research (email)": {
+      "main": [
+        [
+          {
+            "node": "IF - DOCFIND Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - DOCFIND Ready?": {
+      "main": [
+        [
+          {
+            "node": "Send Legal Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait - Poll Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - Poll Research": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Research (email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "9bbba2a1-4bb3-40bf-bf45-a4ae0ec4a736",
+  "meta": {
+    "instanceId": "43090fb6b29eb5f109fc413baabd10432834c6ab3470ad21e88a5ec1ec74566d"
+  },
+  "id": "JwrTXnuT0YxmyXOR",
+  "tags": []
+}
