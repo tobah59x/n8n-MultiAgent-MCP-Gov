@@ -83,7 +83,7 @@ The workflow uses an OpenAI-compatible Chat Model node, configured in the suppli
 
 The example uses Groq through Cloudflare AI Gateway. You can use another compatible provider and model, provided it supports the n8n OpenAI Chat Model node.
 
-Create the appropriate API credential in n8n and select it in the model node.
+Create the appropriate API credential in n8n and select it in the model node. NOTE: The Groq platform replaces the models it hosts from time to time. So you should check that the above model has not been deprecated.
 
 ### 4. Configure Langfuse
 
